@@ -1,0 +1,755 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>魔方計時器 3.0</title>
+
+<style>
+:root {
+  --bg:#101323;
+  --panel:#1b2035;
+  --text:#f6f7ff;
+  --muted:#9ca5c4;
+  --pink:#ff6b9d;
+  --blue:#63c7ff;
+  --yellow:#ffe16b;
+  --green:#68e6a4;
+}
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,"Noto Sans TC",sans-serif;
+  min-height:100vh;
+}
+
+button {
+  font-family:inherit;
+  touch-action:manipulation;
+  cursor:pointer;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px;
+  max-width:1000px;
+  margin:auto;
+}
+
+.logo {
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+.logo span { color:var(--pink); }
+
+.tag {
+  color:var(--muted);
+  font-size:12px;
+}
+
+main {
+  max-width:850px;
+  padding:10px 18px 50px;
+  margin:auto;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.stat {
+  background:var(--panel);
+  border:1px solid #303650;
+  padding:15px;
+  border-radius:16px;
+  text-align:center;
+  min-width:0;
+}
+
+.stat small {
+  color:var(--muted);
+  display:block;
+  margin-bottom:8px;
+}
+
+.stat strong {
+  font-size:22px;
+  color:var(--yellow);
+  overflow-wrap:anywhere;
+}
+
+.timer-card {
+  background:linear-gradient(145deg,#202943,#252039);
+  border:1px solid #38425f;
+  border-radius:24px;
+  padding:22px;
+  text-align:center;
+}
+
+.status {
+  color:var(--blue);
+  font-size:13px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+
+#timer {
+  font-size:clamp(65px,15vw,112px);
+  font-weight:800;
+  letter-spacing:-4px;
+  font-variant-numeric:tabular-nums;
+  margin:30px 0;
+  color:white;
+}
+
+#timer.running { color:var(--yellow); }
+#timer.done { color:var(--pink); }
+
+.hint {
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:15px;
+}
+
+.timer-button {
+  width:100%;
+  border:0;
+  border-radius:16px;
+  padding:20px;
+  font-size:18px;
+  font-weight:900;
+  background:linear-gradient(90deg,var(--pink),#aa82ff,var(--blue));
+  color:#101323;
+}
+
+.timer-button:active { transform:scale(.98); }
+
+.actions,.penalty {
+  display:flex;
+  gap:10px;
+  margin-top:14px;
+}
+
+.actions button {
+  flex:1;
+  border:1px solid #424b68;
+  background:#252d47;
+  color:white;
+  border-radius:10px;
+  padding:12px 8px;
+}
+
+.penalty button {
+  flex:1;
+  border:0;
+  border-radius:12px;
+  padding:15px;
+  font-weight:900;
+  font-size:16px;
+}
+
+.plus {
+  background:var(--yellow);
+  color:#222;
+}
+
+.dnf {
+  background:var(--pink);
+  color:#222;
+}
+
+.records {
+  background:var(--panel);
+  border:1px solid #303650;
+  border-radius:20px;
+  margin-top:20px;
+  padding:18px;
+}
+
+.section-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+}
+
+.section-title h2 {
+  font-size:17px;
+  margin:0;
+}
+
+.small-btn {
+  border:1px solid #424b68;
+  background:#252d47;
+  color:white;
+  border-radius:9px;
+  padding:9px 12px;
+  font-size:12px;
+}
+
+.record {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#252d47;
+  padding:12px;
+  border-radius:11px;
+  gap:8px;
+  margin-bottom:8px;
+}
+
+.record-left {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+
+.number {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.record-time {
+  font-size:18px;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+
+.record-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  justify-content:flex-end;
+}
+
+.record-actions button {
+  background:#343e5c;
+  border:0;
+  color:white;
+  padding:8px;
+  border-radius:7px;
+  font-size:11px;
+}
+
+.empty {
+  text-align:center;
+  color:var(--muted);
+  padding:30px 0;
+}
+
+.footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:25px;
+}
+
+@media(max-width:500px) {
+  header { padding:16px; }
+  main { padding:8px 12px 35px; }
+  .stats { gap:7px; }
+  .stat { padding:12px 5px; }
+  .stat strong { font-size:17px; }
+  .timer-card { padding:15px; }
+  #timer { margin:25px 0; }
+  .record { align-items:flex-start; }
+  .record-time { font-size:16px; }
+  .record-actions button { padding:7px 6px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">魔方<span>計時器</span></div>
+  <div class="tag">第三版</div>
+</header>
+
+<main>
+
+  <section class="stats">
+    <div class="stat">
+      <small>最佳成績</small>
+      <strong id="best">--</strong>
+    </div>
+    <div class="stat">
+      <small>五次平均</small>
+      <strong id="ao5">--</strong>
+    </div>
+    <div class="stat">
+      <small>十二次平均</small>
+      <strong id="ao12">--</strong>
+    </div>
+  </section>
+
+  <section class="timer-card">
+
+    <div class="status" id="status">準備開始</div>
+
+    <div id="timer">0.00</div>
+
+    <div class="hint" id="hint">
+      點擊「開始計時」開始
+    </div>
+
+    <button class="timer-button" id="mainBtn">
+      開始計時
+    </button>
+
+    <div class="actions">
+      <button id="resetBtn">重置計時</button>
+      <button id="undoBtn">撤銷上次</button>
+    </div>
+
+    <div class="penalty">
+      <button class="plus" id="plusBtn">加兩秒（+2）</button>
+      <button class="dnf" id="dnfBtn">未完成（DNF）</button>
+    </div>
+
+  </section>
+
+  <section class="records">
+
+    <div class="section-title">
+      <h2>📋 成績紀錄</h2>
+      <button class="small-btn" id="exportBtn">匯出成績</button>
+    </div>
+
+    <div class="section-title">
+      <span class="number">最新成績排在最上面</span>
+      <button class="small-btn" id="clearBtn">清空紀錄</button>
+    </div>
+
+    <div id="records"></div>
+
+  </section>
+
+  <div class="footer">
+    魔方計時器 3.0 · 成績保存在目前裝置
+  </div>
+
+</main>
+
+<script>
+'use strict';
+
+const STORAGE_KEY = 'cube_timer_3_records_v3';
+
+let records = loadRecords();
+let running = false;
+let startTime = 0;
+let elapsed = 0;
+let raf = null;
+let lastSavedId = records.length ? records[0].id : null;
+
+const timer = document.getElementById('timer');
+const statusText = document.getElementById('status');
+const hint = document.getElementById('hint');
+const mainBtn = document.getElementById('mainBtn');
+
+function loadRecords() {
+  try {
+    let saved = localStorage.getItem(STORAGE_KEY);
+
+    if(saved === null) {
+      saved = localStorage.getItem('cube_timer_2_records_v2');
+
+      if(saved !== null) {
+        localStorage.setItem(STORAGE_KEY,saved);
+      }
+    }
+
+    const data = JSON.parse(saved || '[]');
+    return Array.isArray(data) ? data : [];
+  } catch(e) {
+    return [];
+  }
+}
+
+function saveRecords() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(records)
+    );
+    return true;
+  } catch(e) {
+    alert('成績保存失敗，請檢查瀏覽器儲存空間。');
+    return false;
+  }
+}
+
+function format(ms) {
+  if(ms === 'DNF') return 'DNF';
+
+  const total = Math.max(0, ms);
+  const seconds = Math.floor(total / 1000);
+  const centiseconds = Math.floor((total % 1000) / 10);
+
+  if(seconds >= 60) {
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
+    return minutes + ':' +
+      String(remaining).padStart(2,'0') + '.' +
+      String(centiseconds).padStart(2,'0');
+  }
+
+  return seconds + '.' + String(centiseconds).padStart(2,'0');
+}
+
+function finalTime(record) {
+  if(record.penalty === 'DNF') return 'DNF';
+
+  return record.time +
+    (record.penalty === 2 ? 2000 : 0);
+}
+
+function displayTime(value) {
+  return value === 'DNF' ? 'DNF（未完成）' : format(value);
+}
+
+function updateTimer() {
+  if(!running) return;
+
+  elapsed = performance.now() - startTime;
+  timer.textContent = format(elapsed);
+
+  raf = requestAnimationFrame(updateTimer);
+}
+
+function startTimer() {
+  if(running) return;
+
+  running = true;
+  startTime = performance.now();
+  elapsed = 0;
+
+  timer.className = 'running';
+  timer.textContent = '0.00';
+  statusText.textContent = '計時中…';
+  hint.textContent = '計時中，點擊「停止計時」停止';
+  mainBtn.textContent = '停止計時';
+
+  updateTimer();
+}
+
+function stopTimer() {
+  if(!running) return;
+
+  running = false;
+  cancelAnimationFrame(raf);
+
+  elapsed = performance.now() - startTime;
+
+  const record = {
+    id: Date.now() + '-' + Math.random().toString(36).slice(2),
+    time: Math.round(elapsed),
+    penalty: 0,
+    date: new Date().toISOString()
+  };
+
+  records.unshift(record);
+  lastSavedId = record.id;
+
+  saveRecords();
+
+  timer.textContent = format(record.time);
+  timer.className = 'done';
+  statusText.textContent = '完成！';
+  hint.textContent = '成績已保存，可以套用加兩秒或未完成判定';
+  mainBtn.textContent = '下一次計時';
+
+  render();
+}
+
+function resetTimer() {
+  if(running) {
+    running = false;
+    cancelAnimationFrame(raf);
+  }
+
+  elapsed = 0;
+  timer.textContent = '0.00';
+  timer.className = '';
+  statusText.textContent = '準備開始';
+  hint.textContent = '點擊「開始計時」開始';
+  mainBtn.textContent = '開始計時';
+}
+
+function applyPenalty(value) {
+  if(running) {
+    alert('請先停止計時，再套用判定。');
+    return;
+  }
+
+  const record = records.find(
+    r => r.id === lastSavedId
+  );
+
+  if(!record) {
+    alert('請先完成一次計時！');
+    return;
+  }
+
+  record.penalty = value;
+
+  saveRecords();
+  render();
+
+  timer.textContent = displayTime(finalTime(record));
+  timer.className = 'done';
+  statusText.textContent = value === 'DNF' ? '未完成' : '已加兩秒';
+  hint.textContent = '判定已更新，可以繼續下一次計時';
+}
+
+function average(n) {
+  if(records.length < n) return '--';
+
+  const values = records
+    .slice(0,n)
+    .map(finalTime)
+    .sort((a,b) => {
+      if(a === 'DNF') return 1;
+      if(b === 'DNF') return -1;
+      return a-b;
+    });
+
+  const middle = values.slice(1,-1);
+
+  if(middle.includes('DNF')) return 'DNF';
+
+  const result =
+    middle.reduce((sum,value) => sum + value,0) /
+    middle.length;
+
+  return format(result);
+}
+
+function render() {
+  const valid = records
+    .map(finalTime)
+    .filter(value => value !== 'DNF');
+
+  document.getElementById('best').textContent =
+    valid.length ? format(Math.min(...valid)) : '--';
+
+  document.getElementById('ao5').textContent =
+    average(5);
+
+  document.getElementById('ao12').textContent =
+    average(12);
+
+  const container = document.getElementById('records');
+  container.replaceChildren();
+
+  if(!records.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = '還沒有成績，開始你的第一次挑戰吧！';
+    container.appendChild(empty);
+    return;
+  }
+
+  records.forEach((record,index) => {
+    const row = document.createElement('div');
+    row.className = 'record';
+
+    const left = document.createElement('div');
+    left.className = 'record-left';
+
+    const number = document.createElement('span');
+    number.className = 'number';
+    number.textContent = '第 ' + (records.length-index) + ' 次';
+
+    const info = document.createElement('div');
+
+    const time = document.createElement('div');
+    time.className = 'record-time';
+    time.textContent = displayTime(finalTime(record));
+
+    const date = document.createElement('span');
+    date.className = 'number';
+    date.textContent = new Date(record.date).toLocaleString('zh-TW');
+
+    info.append(time,date);
+    left.append(number,info);
+
+    const actions = document.createElement('div');
+    actions.className = 'record-actions';
+
+    const plus = document.createElement('button');
+    plus.textContent = '加兩秒';
+    plus.onclick = () => changeRecord(record.id,2);
+
+    const dnf = document.createElement('button');
+    dnf.textContent = '未完成';
+    dnf.onclick = () => changeRecord(record.id,'DNF');
+
+    const clear = document.createElement('button');
+    clear.textContent = '取消判定';
+    clear.onclick = () => changeRecord(record.id,0);
+
+    const del = document.createElement('button');
+    del.textContent = '刪除';
+    del.onclick = () => deleteRecord(record.id);
+
+    actions.append(plus,dnf,clear,del);
+    row.append(left,actions);
+    container.appendChild(row);
+  });
+}
+
+function changeRecord(id,value) {
+  const record = records.find(r => r.id === id);
+  if(!record) return;
+
+  record.penalty = value;
+  saveRecords();
+  render();
+
+  if(id === lastSavedId) {
+    timer.textContent = displayTime(finalTime(record));
+  }
+}
+
+function deleteRecord(id) {
+  if(!confirm('確定刪除這筆成績嗎？')) return;
+
+  records = records.filter(r => r.id !== id);
+
+  if(id === lastSavedId) {
+    lastSavedId = records.length ? records[0].id : null;
+  }
+
+  saveRecords();
+  render();
+}
+
+function undoLast() {
+  if(!records.length) return;
+
+  const removed = records.shift();
+
+  if(removed.id === lastSavedId) {
+    lastSavedId = records.length ? records[0].id : null;
+  }
+
+  saveRecords();
+  render();
+  resetTimer();
+}
+
+function clearRecords() {
+  if(!confirm('確定清空全部成績嗎？這個動作無法復原。')) {
+    return;
+  }
+
+  records = [];
+  lastSavedId = null;
+
+  saveRecords();
+  render();
+  resetTimer();
+}
+
+function exportRecords() {
+  if(!records.length) {
+    alert('目前沒有成績可以匯出。');
+    return;
+  }
+
+  const rows = [
+    ['編號','原始時間（毫秒）','判定','最終成績','日期']
+  ];
+
+  records.forEach((record,index) => {
+    const result = finalTime(record);
+
+    rows.push([
+      records.length-index,
+      record.time,
+      record.penalty === 'DNF' ? '未完成' :
+        record.penalty === 2 ? '加兩秒' : '正常',
+      displayTime(result),
+      new Date(record.date).toLocaleString('zh-TW')
+    ]);
+  });
+
+  const csv = '\uFEFF' + rows.map(row =>
+    row.map(value =>
+      '"' + String(value).replace(/"/g,'""') + '"'
+    ).join(',')
+  ).join('\r\n');
+
+  const blob = new Blob([csv],{
+    type:'text/csv;charset=utf-8;'
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = '魔方計時器-成績紀錄.csv';
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+// 按鈕操作
+mainBtn.addEventListener('click',() => {
+  if(running) stopTimer();
+  else startTimer();
+});
+
+document.getElementById('resetBtn')
+  .addEventListener('click',resetTimer);
+
+document.getElementById('undoBtn')
+  .addEventListener('click',undoLast);
+
+document.getElementById('plusBtn')
+  .addEventListener('click',() => applyPenalty(2));
+
+document.getElementById('dnfBtn')
+  .addEventListener('click',() => applyPenalty('DNF'));
+
+document.getElementById('clearBtn')
+  .addEventListener('click',clearRecords);
+
+document.getElementById('exportBtn')
+  .addEventListener('click',exportRecords);
+
+// 電腦空白鍵開始及停止
+document.addEventListener('keydown',e => {
+  if(e.code !== 'Space' || e.repeat) return;
+
+  const tag = document.activeElement.tagName;
+
+  if(['INPUT','TEXTAREA','BUTTON','SELECT'].includes(tag)) {
+    return;
+  }
+
+  e.preventDefault();
+
+  if(running) stopTimer();
+  else startTimer();
+});
+
+render();
+</script>
+
+</body>
+</html>
